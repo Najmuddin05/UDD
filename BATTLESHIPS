@@ -1,0 +1,237 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Battleship Game</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    text-align:center;
+    background:#f0f2f5;
+}
+
+h1{
+    color:#333;
+}
+
+.controls{
+    margin:20px;
+}
+
+button{
+    padding:10px 15px;
+    margin:5px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+#board{
+    display:grid;
+    gap:5px;
+    justify-content:center;
+    margin-top:20px;
+}
+
+.cell{
+    width:50px;
+    height:50px;
+    background:#4CAF50;
+    color:white;
+    font-size:20px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+.cell.hit{
+    background:red;
+}
+
+.cell.miss{
+    background:gray;
+}
+
+.info{
+    margin-top:20px;
+    font-size:18px;
+}
+
+@media(max-width:600px){
+    .cell{
+        width:40px;
+        height:40px;
+    }
+}
+</style>
+</head>
+<body>
+
+<h1>Battleship Game</h1>
+
+<div class="controls">
+    <button onclick="startGame(3,2)">Easy (3×3)</button>
+    <button onclick="startGame(5,3)">Medium (5×5)</button>
+    <button onclick="startGame(8,5)">Hard (8×8)</button>
+</div>
+
+<div id="board"></div>
+
+<div class="info">
+    <p>Ships Remaining: <span id="ships">0</span></p>
+    <p>Moves: <span id="moves">0</span></p>
+    <p>Wins: <span id="wins">0</span></p>
+    <p>Losses: <span id="losses">0</span></p>
+</div>
+
+<button onclick="restartGame()">Restart Game</button>
+
+<script>
+
+let size = 3;
+let numShips = 2;
+let shipsRemaining = 0;
+let moves = 0;
+
+let board = [];
+let display = [];
+
+let wins = localStorage.getItem("wins") || 0;
+let losses = localStorage.getItem("losses") || 0;
+
+document.getElementById("wins").innerText = wins;
+document.getElementById("losses").innerText = losses;
+
+function startGame(s, ships){
+
+    size = s;
+    numShips = ships;
+    shipsRemaining = ships;
+    moves = 0;
+
+    board = [];
+    display = [];
+
+    for(let i=0;i<size;i++){
+        board[i]=[];
+        display[i]=[];
+
+        for(let j=0;j<size;j++){
+            board[i][j]='-';
+            display[i][j]='-';
+        }
+    }
+
+    let placed=0;
+
+    while(placed<numShips){
+        let r=Math.floor(Math.random()*size);
+        let c=Math.floor(Math.random()*size);
+
+        if(board[r][c]=='-'){
+            board[r][c]='S';
+            placed++;
+        }
+    }
+
+    drawBoard();
+
+    document.getElementById("ships").innerText=shipsRemaining;
+    document.getElementById("moves").innerText=moves;
+}
+
+function drawBoard(){
+
+    let gameBoard=document.getElementById("board");
+
+    gameBoard.style.gridTemplateColumns=`repeat(${size},50px)`;
+
+    gameBoard.innerHTML='';
+
+    for(let i=0;i<size;i++){
+
+        for(let j=0;j<size;j++){
+
+            let cell=document.createElement("div");
+
+            cell.className="cell";
+
+            if(display[i][j]=='X'){
+                cell.innerHTML='X';
+                cell.classList.add("hit");
+            }
+            else if(display[i][j]=='O'){
+                cell.innerHTML='O';
+                cell.classList.add("miss");
+            }
+
+            cell.onclick=()=>makeMove(i,j);
+
+            gameBoard.appendChild(cell);
+        }
+    }
+}
+
+function makeMove(row,col){
+
+    if(display[row][col]!='-'){
+        return;
+    }
+
+    moves++;
+
+    if(board[row][col]=='S'){
+
+        display[row][col]='X';
+        shipsRemaining--;
+
+    }else{
+
+        display[row][col]='O';
+    }
+
+    drawBoard();
+
+    document.getElementById("ships").innerText=shipsRemaining;
+    document.getElementById("moves").innerText=moves;
+
+    if(shipsRemaining==0){
+
+        wins++;
+        localStorage.setItem("wins",wins);
+
+        document.getElementById("wins").innerText=wins;
+
+        setTimeout(()=>{
+            alert("Congratulations! You sank all ships!");
+        },100);
+    }
+
+    if(moves==size*size && shipsRemaining>0){
+
+        losses++;
+        localStorage.setItem("losses",losses);
+
+        document.getElementById("losses").innerText=losses;
+
+        setTimeout(()=>{
+            alert("Game Over!");
+        },100);
+    }
+}
+
+function restartGame(){
+    startGame(size,numShips);
+}
+
+startGame(3,2);
+
+</script>
+
+</body>
+</html>
+```
